@@ -1,0 +1,48 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "first-glance-builder-day",
+  "api": {
+    "enabled": true,
+    "schemas": [
+      "public"
+    ],
+    "extra_search_path": [
+      "public",
+      "extensions"
+    ],
+    "max_rows": 1000
+  },
+  "db": {
+    "major_version": 17,
+    "seed": {
+      "enabled": false
+    }
+  },
+  "realtime": {
+    "enabled": false
+  },
+  "studio": {
+    "enabled": false
+  },
+  "storage": {
+    "enabled": true,
+    "file_size_limit": "8MB",
+    "image_transformation": {
+      "enabled": false
+    }
+  },
+  "auth": {
+    "enabled": false
+  },
+  "edge_runtime": {
+    "enabled": false
+  },
+  "analytics": {
+    "enabled": false
+  },
+  "experimental": {
+    "stack": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6ef">
+  <meta name="description" content="Share a five-second screenshot test to learn what different people understand about your app or site and how they might use it.">
+  <title>First Glance · 5-second homepage tests</title>
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>First Glance</span>
+    </a>
+    <a id="header-sample" class="button button-outline button-small" href="/test/sample">
+      Try a sample <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <main id="app" class="shell">
+    <noscript><p>Enable JavaScript to create or take a First Glance test.</p></noscript>
+  </main>
+
+  <template id="home-template">
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas class="ocean-tiles" aria-hidden="true"></canvas>
+      <div>
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Homepage clarity test</p>
+        <h1 class="hero-title" id="hero-title">See your app<br><em>through fresh eyes.</em></h1>
+      </div>
+      <p class="hero-copy">Share a five-second screenshot test with different people. Find out what they think your app or site does, whether they’d use it, and what they’d use it for.</p>
+    </section>
+
+    <section class="workspace" aria-label="Create a test">
+      <form class="panel upload-panel" id="upload-form">
+        <div class="panel-heading">
+          <h2>Upload a screenshot</h2>
+          <p>Use the first screen a visitor would see.</p>
+        </div>
+
+        <input class="visually-hidden" id="image-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" tabindex="-1" aria-label="Homepage screenshot">
+        <div class="drop-zone" id="drop-zone">
+          <div class="drop-empty" id="drop-empty">
+            <span class="upload-symbol" aria-hidden="true">↑</span>
+            <button class="text-button file-picker" id="browse-files" type="button">Choose an image</button>
+            <p>or drag and drop it here</p>
+            <p class="file-hint">PNG, JPG or WebP · up to 8 MB</p>
+          </div>
+
+          <div class="file-selected" id="file-selected" hidden>
+            <img id="image-preview" alt="Selected screenshot preview">
+            <div class="file-details">
+              <strong id="file-name"></strong>
+              <span id="file-size"></span>
+              <button class="text-button" id="change-file" type="button">Change image</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="form-error" id="upload-error" role="alert" hidden></p>
+        <div class="upload-actions">
+          <button class="button button-primary" id="create-test" type="submit">
+            <span id="create-label">Create test</span> <span aria-hidden="true">→</span>
+          </button>
+          <a class="text-button latest-link" id="latest-results" hidden>Latest results <span aria-hidden="true">↗</span></a>
+        </div>
+      </form>
+
+      <aside class="panel sample-panel" aria-labelledby="sample-title">
+        <div class="sample-heading">
+          <span class="sample-icon" aria-hidden="true">✳</span>
+          <h2 id="sample-title">Sample screenshot</h2>
+        </div>
+        <figure class="sample-preview">
+          <img src="/sample-homepage.png" width="1200" height="750" alt="The Daymark sample homepage, with a weekly calendar next to its introduction.">
+        </figure>
+        <button class="sample-action" id="use-sample" type="button">Use this image <span aria-hidden="true">↗</span></button>
+      </aside>
+    </section>
+  </template>
+
+  <template id="participant-template">
+    <section class="participant">
+      <div class="panel stage-card" data-stage="intro">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> <span id="participant-type">5-second test</span></p>
+        <h1>Ready for a first look?</h1>
+        <p>You’ll see a homepage for five seconds. Then we’ll ask one question about what you saw.</p>
+        <p id="start-error" class="form-error" role="alert" hidden></p>
+        <button class="button button-primary" id="start-test" type="button" disabled><span id="start-label">Loading test…</span> <span aria-hidden="true">→</span></button>
+      </div>
+
+      <div class="viewing" data-stage="viewing" hidden>
+        <div class="timer-bar">
+          <progress id="time-progress" value="5" max="5" aria-label="Remaining viewing time"></progress>
+          <span id="time-label" aria-hidden="true">5s</span>
+        </div>
+        <div class="test-frame" id="test-frame"></div>
+      </div>
+
+      <div class="panel stage-card" data-stage="answer" hidden>
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Your first impression</p>
+        <h1 id="answer-title" tabindex="-1">What do you think this app does?</h1>
+        <p>Write what you remember in your own words.</p>
+        <form id="answer-form">
+          <label class="visually-hidden" for="answer-text">What do you think this app does?</label>
+          <textarea id="answer-text" rows="4" required maxlength="600" placeholder="I think it helps people…"></textarea>
+
+          <div class="followup-fields">
+            <fieldset class="followup-choice">
+              <legend>Would you use this? <span class="field-optional">Optional</span></legend>
+              <div class="followup-options">
+                <label class="followup-option">
+                  <input class="visually-hidden" type="radio" name="would-use" value="yes">
+                  <span>Yes</span>
+                </label>
+                <label class="followup-option">
+                  <input class="visually-hidden" type="radio" name="would-use" value="maybe">
+                  <span>Maybe</span>
+                </label>
+                <label class="followup-option">
+                  <input class="visually-hidden" type="radio" name="would-use" value="no">
+                  <span>No</span>
+                </label>
+                <button class="text-button clear-choice" id="clear-choice" type="button" hidden>Clear choice</button>
+              </div>
+            </fieldset>
+
+            <div>
+              <label class="followup-label" for="use-case-text">How would you use it? <span class="field-optional">Optional</span></label>
+              <textarea id="use-case-text" rows="2" maxlength="600" placeholder="I’d use it to…"></textarea>
+            </div>
+          </div>
+          <p id="answer-error" class="form-error" role="alert" hidden></p>
+          <button class="button button-primary" id="submit-answer" type="submit"><span id="submit-label">Send answer</span> <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+
+      <div class="panel stage-card" data-stage="done" hidden>
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Test complete</p>
+        <h1 id="done-title" tabindex="-1">Thanks for taking a look.</h1>
+        <p id="done-copy">Your response has been sent to the person who created this test.</p>
+        <a class="button button-primary" href="/">Go to First Glance <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </template>
+
+  <template id="results-template">
+    <section class="results">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Your clarity test</p>
+      <h1>First impressions</h1>
+
+      <div id="results-problem" class="panel stage-card" hidden>
+        <h2 id="results-problem-title">Your results couldn’t load.</h2>
+        <p id="results-problem-copy" role="alert"></p>
+        <a class="button button-primary" href="/">Create a test <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="results-grid" id="results-grid" hidden>
+        <section class="panel share-panel">
+          <div class="panel-heading">
+            <h2>Share your test</h2>
+            <p>Send the participant link and their answers will appear here.</p>
+          </div>
+          <label for="participant-link">Participant link</label>
+          <div class="copy-row">
+            <input id="participant-link" type="text" readonly spellcheck="false">
+            <button class="button button-primary button-small" id="copy-participant" type="button">Copy link</button>
+          </div>
+          <p class="local-note" id="local-note" hidden>This local link opens on this computer.</p>
+          <div class="share-actions">
+            <a class="text-button" id="preview-test" target="_blank" rel="noopener noreferrer">Preview test <span aria-hidden="true">↗</span></a>
+            <button class="text-button" id="copy-results" type="button">Copy private results link</button>
+          </div>
+          <p id="copy-status" class="copy-status" role="status"></p>
+        </section>
+
+        <section class="panel response-panel" aria-labelledby="response-title">
+          <div class="response-heading">
+            <div class="panel-heading">
+              <h2 id="response-title">Responses</h2>
+              <p>“What do you think this app does?”</p>
+            </div>
+            <span class="response-count" id="response-count" aria-label="0 responses">0</span>
+          </div>
+          <section class="use-tally" id="use-tally" aria-labelledby="use-tally-title" hidden>
+            <h3 id="use-tally-title">Would you use this?</h3>
+            <dl>
+              <div><dt>Yes</dt><dd data-choice="yes">0</dd></div>
+              <div><dt>Maybe</dt><dd data-choice="maybe">0</dd></div>
+              <div><dt>No</dt><dd data-choice="no">0</dd></div>
+            </dl>
+          </section>
+          <p id="response-error" class="form-error" role="alert" hidden></p>
+          <div class="response-empty" id="response-empty"><p>Share your test to collect your first answer.</p></div>
+          <ol class="response-list" id="response-list"></ol>
+        </section>
+      </div>
+    </section>
+  </template>
+</body>
+</html>
